@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JellyBeam Lab — Thesis Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #d9f3ff;
+      --sky-mid: #bfeaf5;
+      --sand: #fff3e0;
+      --sand-deep: #ffe6c7;
+      --card: rgba(255, 255, 255, 0.82);
+      --card-solid: #ffffff;
+      --card-inner: #fffaf5;
+      --border: #ffd9e2;
+      --border-soft: #cdeef2;
+      --aqua: #19b5c4;
+      --aqua-dark: #0e8896;
+      --aqua-soft: #d5f4f7;
+      --pink: #ff8fb1;
+      --pink-soft: #ffe0ea;
+      --coral: #ff7b8a;
+      --lilac: #b9a3f0;
+      --lilac-soft: #ece6ff;
+      --text: #35506b;
+      --muted: #7c93a8;
+      --success: #17a58a;
+      --danger: #e5566b;
+      --shadow: 0 8px 24px rgba(25, 181, 196, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 24px 120px;
+      background:
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 35%, #fdf6ec 70%, var(--sand-deep) 100%);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* floating bubbles */
+    .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bubble {
+      position: absolute; bottom: -60px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.15));
+      border: 1px solid rgba(255,255,255,0.8);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.9; }
+      100% { transform: translateY(-110vh) translateX(30px); opacity: 0; }
+    }
+
+    /* waves at the bottom */
+    .waves { position: fixed; left: 0; right: 0; bottom: 0; height: 90px; z-index: 0; pointer-events: none; }
+    .waves svg { position: absolute; bottom: 0; width: 200%; height: 100%; }
+    .wave1 { animation: drift 14s linear infinite; opacity: 0.55; }
+    .wave2 { animation: drift 20s linear infinite reverse; opacity: 0.45; }
+    @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .wrap { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 20px;
+      padding: 18px 22px; border-radius: 22px;
+      background: var(--card); backdrop-filter: blur(8px);
+      border: 2px solid #fff; box-shadow: var(--shadow);
+    }
+    .title h1 {
+      font-family: 'Pacifico', cursive; font-weight: 400;
+      font-size: 2rem; color: var(--aqua-dark);
+    }
+    .title h1 span { color: var(--pink); }
+    .title p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; font-weight: 500; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .save-status { font-size: 0.8rem; color: var(--success); margin-right: 6px; font-weight: 700; }
+
+    button {
+      background: #fff; color: var(--aqua-dark); border: 2px solid var(--border-soft);
+      padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 700;
+      transition: 0.2s; font-size: 0.86rem;
+    }
+    button:hover { border-color: var(--aqua); background: var(--aqua-soft); transform: translateY(-1px); }
+    button.primary {
+      background: linear-gradient(135deg, var(--pink), var(--coral)); color: #fff; border: none;
+      box-shadow: 0 4px 12px rgba(255, 123, 138, 0.35);
+    }
+    button.primary:hover { filter: brightness(1.06); background: linear-gradient(135deg, var(--pink), var(--coral)); }
+    button.aqua {
+      background: linear-gradient(135deg, var(--aqua), var(--aqua-dark)); color: #fff; border: none;
+      box-shadow: 0 4px 12px rgba(25, 181, 196, 0.3);
+    }
+    button.aqua:hover { filter: brightness(1.06); background: linear-gradient(135deg, var(--aqua), var(--aqua-dark)); }
+    button.purple { background: var(--lilac-soft); color: #6d55c4; border-color: #d8ccff; }
+    button.purple:hover { background: #ddd2ff; border-color: var(--lilac); }
+    button.danger { color: var(--danger); border-color: #ffd0d8; background: #fff; }
+    button.danger:hover { background: #ffe9ed; border-color: var(--danger); }
+    button.small { padding: 5px 12px; font-size: 0.78rem; }
+
+    /* stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat {
+      background: var(--card); border: 2px solid #fff; border-radius: 20px;
+      padding: 14px 18px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
+    }
+    .stat .ico { font-size: 1.8rem; }
+    .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--aqua-dark); line-height: 1; }
+    .stat .lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 950px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); backdrop-filter: blur(8px);
+      border: 2px solid #fff; border-radius: 24px; padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 14px; color: var(--aqua-dark); font-weight: 700; }
+
+    .search-box { margin-bottom: 12px; }
+
+    .exp-list { display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow-y: auto; padding: 4px; }
+    .exp-item {
+      background: var(--card-solid); border: 2px solid var(--border-soft); border-radius: 16px;
+      padding: 12px 14px; cursor: pointer; transition: 0.2s;
+    }
+    .exp-item:hover { border-color: var(--pink); transform: translateX(3px); }
+    .exp-item.active {
+      border-color: var(--pink); background: linear-gradient(135deg, #fff, var(--pink-soft));
+      box-shadow: 0 6px 16px rgba(255, 143, 177, 0.3);
+    }
+    .exp-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .exp-title { font-weight: 700; font-size: 0.95rem; word-break: break-word; }
+    .dose-edit {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      background: var(--lilac-soft); color: #6d55c4; font-weight: 700; font-size: 0.75rem;
+      padding: 2px 10px 2px 4px; border-radius: 999px;
+    }
+    .dose-edit input {
+      width: 54px; padding: 2px 6px; border-radius: 999px; border: 2px solid #d8ccff;
+      font-size: 0.78rem; font-weight: 700; color: #6d55c4; text-align: center; background: #fff;
+    }
+    .exp-meta { font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 500; }
+
+    .status-pill { padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+    .st-Planned { background: #e8f1f8; color: #5c7f9e; }
+    .st-InProgress { background: #fff0cf; color: #c88a0a; }
+    .st-Analyzed { background: var(--aqua-soft); color: var(--aqua-dark); }
+    .st-Completed { background: #d9f7e8; color: #138a5e; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; background: #fff; border: 2px solid var(--border-soft);
+      color: var(--text); padding: 8px 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 500;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-soft); }
+    textarea { min-height: 80px; resize: vertical; }
+
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 24px 0 12px; padding-top: 16px; border-top: 2px dotted var(--border);
+    }
+    .section-header h3 { font-size: 1.05rem; color: var(--text); }
+
+    .analyses-list { display: flex; flex-direction: column; gap: 16px; }
+    .analysis-card {
+      background: var(--card-inner); border: 2px solid var(--border);
+      border-radius: 20px; padding: 16px;
+    }
+    .analysis-top {
+      display: grid; grid-template-columns: 170px 1fr 150px auto; gap: 10px;
+      align-items: end; margin-bottom: 12px;
+    }
+    @media (max-width: 750px) { .analysis-top { grid-template-columns: 1fr; } }
+
+    .upload-area {
+      margin-top: 12px; padding: 12px; border: 2px dashed #c9bdf5;
+      border-radius: 16px; background: rgba(236, 230, 255, 0.35);
+    }
+    .upload-area.dragover { background: var(--lilac-soft); border-color: var(--lilac); }
+    .upload-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .upload-header span { font-size: 0.82rem; color: #6d55c4; font-weight: 700; }
+
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .img-card {
+      position: relative; background: #fff; border: 2px solid #fff;
+      border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(100, 120, 160, 0.18);
+    }
+    .img-card img { width: 100%; height: 110px; object-fit: cover; display: block; cursor: zoom-in; transition: transform 0.2s; }
+    .img-card img:hover { transform: scale(1.05); }
+    .img-caption { padding: 5px 8px; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .del-att-btn {
+      position: absolute; top: 5px; right: 5px; background: rgba(255,255,255,0.92); color: var(--danger);
+      border: none; border-radius: 50%; width: 24px; height: 24px; padding: 0; font-size: 0.72rem; cursor: pointer;
+    }
+    .del-att-btn:hover { background: var(--danger); color: #fff; transform: none; }
+
+    .file-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 2px solid var(--border-soft);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem;
+    }
+    .file-chip a { color: var(--aqua-dark); text-decoration: none; font-weight: 700; }
+    .file-chip a:hover { text-decoration: underline; }
+    .file-chip .size { color: var(--muted); font-size: 0.72rem; }
+    .file-chip .x-btn { color: var(--danger); cursor: pointer; font-weight: 700; background: none; border: none; padding: 0 4px; }
+    .file-chip .x-btn:hover { background: none; transform: none; }
+
+    .empty { color: var(--muted); text-align: center; padding: 30px 10px; font-size: 0.9rem; font-weight: 600; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(40, 70, 100, 0.82);
+      z-index: 1200; justify-content: center; align-items: center; flex-direction: column; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 18px; border: 4px solid #fff; }
+    .lightbox-bar { margin-top: 14px; display: flex; gap: 12px; align-items: center; color: #fff; font-weight: 600; }
+    .lightbox-bar a { color: #ffe0ea; font-weight: 700; }
+
+    /* ---------- PRESENTATION OVERLAY ---------- */
+    .pres-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1050;
+      background: rgba(25, 48, 70, 0.88); backdrop-filter: blur(8px);
+      flex-direction: column; padding: 16px 24px;
+    }
+    .pres-overlay.open { display: flex; }
+
+    .pres-toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(255, 255, 255, 0.95); padding: 10px 18px; border-radius: 999px;
+      margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .pres-toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pres-counter { font-weight: 700; color: var(--aqua-dark); font-size: 0.9rem; padding: 0 8px; }
+
+    .pres-stage {
+      flex: 1; display: flex; justify-content: center; align-items: center; overflow: auto;
+    }
+
+    .slide-card {
+      width: 100%; max-width: 1180px; min-height: 600px;
+      border-radius: 26px; padding: 40px 48px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+
+    /* Coastal Theme */
+    .slide-card.theme-beach {
+      background: linear-gradient(155deg, #e2f7ff 0%, #ffffff 48%, #fff3e2 100%);
+      border: 4px solid #ffffff;
+      color: #2c4763;
+    }
+    /* Academic Theme */
+    .slide-card.theme-academic {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #1e293b;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .slide-card.theme-academic * { font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    .slide-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      padding: 5px 14px; border-radius: 999px; width: fit-content; margin-bottom: 12px;
+    }
+    .theme-beach .slide-kicker { background: var(--pink-soft); color: #c43c67; }
+    .theme-academic .slide-kicker { background: #e0f2fe; color: #0369a1; }
+
+    .slide-title { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 10px; }
+    .theme-beach .slide-title { color: var(--aqua-dark); }
+    .theme-academic .slide-title { color: #0f172a; }
+
+    .slide-cover-title {
+      font-family: 'Pacifico', cursive !important; font-weight: 400;
+      font-size: 3rem; color: var(--aqua-dark); margin-bottom: 12px;
+    }
+    .theme-academic .slide-cover-title {
+      font-family: 'Segoe UI', system-ui, sans-serif !important;
+      font-weight: 800; font-size: 2.6rem; color: #0f172a;
+    }
+
+    .slide-sub { font-size: 1.05rem; color: var(--muted); margin-bottom: 22px; font-weight: 600; }
+
+    .slide-body-grid {
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; align-items: start; flex: 1;
+    }
+    .slide-body-single { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+    @media (max-width: 850px) { .slide-body-grid { grid-template-columns: 1fr; } }
+
+    .slide-notes-box {
+      background: rgba(255, 255, 255, 0.88); border: 2px solid var(--border-soft);
+      border-radius: 18px; padding: 20px; font-size: 1rem; line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .theme-academic .slide-notes-box { background: #f8fafc; border: 1px solid #e2e8f0; }
+
+    .slide-meta-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .slide-pill {
+      padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.86rem;
+      background: var(--aqua-soft); color: var(--aqua-dark);
+    }
+    .theme-academic .slide-pill { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .slide-gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
+    }
+    .slide-img-wrap {
+      background: #fff; border: 2px solid #fff; border-radius: 14px;
+      overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.08); text-align: center;
+    }
+    .theme-academic .slide-img-wrap { border: 1px solid #cbd5e1; box-shadow: none; }
+    .slide-img-wrap img {
+      width: 100%; max-height: 230px; object-fit: contain; background: #fff; display: block; margin: 0 auto;
+    }
+    .slide-img-cap {
+      font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 6px 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .slide-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 20px; padding-top: 12px; border-top: 1px solid rgba(124, 147, 168, 0.25);
+      font-size: 0.8rem; color: var(--muted); font-weight: 600;
+    }
+
+    /* view-only mode for visitors */
+    .viewer .actions button:not(.aqua),
+    .viewer #editorArea .primary, .viewer #editorArea .danger, .viewer #editorArea .purple,
+    .viewer .del-att-btn, .viewer .x-btn { display: none !important; }
+    .viewer #editorArea input, .viewer #editorArea select,
+    .viewer #editorArea textarea, .viewer #expList input { pointer-events: none; }
+
+    /* Print / Save PDF mode */
+    #printDeck { display: none; }
+    @media print {
+      @page { size: landscape; margin: 0.35in; }
+      body { background: #fff !important; padding: 0 !important; }
+      .bubbles, .waves, .wrap, .pres-overlay, .lightbox { display: none !important; }
+      #printDeck { display: block !important; }
+      .print-page {
+        page-break-after: always; break-after: page;
+        margin-bottom: 0;
+      }
+      .print-page:last-child { page-break-after: auto; break-after: auto; }
+      .slide-card {
+        box-shadow: none !important; min-height: 92vh;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bubbles" id="bubbles"></div>
+  <div class="waves">
+    <svg class="wave1" viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#7fd6e0" d="M0,60 C120,100 240,20 360,60 C480,100 600,20 720,60 C840,100 960,20 1080,60 C1200,100 1320,20 1440,60 L1440,120 L0,120 Z"/></svg>
+    <svg class="wave2" viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#ffc2d4" d="M0,80 C120,40 240,110 360,80 C480,40 600,110 720,80 C840,40 960,110 1080,80 C1200,40 1320,110 1440,80 L1440,120 L0,120 Z"/></svg>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>🪼 JellyBeam <span>Lab</span></h1>
+        <p>E-Beam Crosslinking of Jellyfish Biomass — my thesis dashboard 🌊</p>
+      </div>
+      <div class="actions">
+        <span id="saveStatus" class="save-status">Saved locally</span>
+        <button class="aqua" onclick="openPresentation('all')">🎞️ Make Presentation</button>
+        <button class="primary" onclick="addExperiment()">🐚 New Experiment Set</button>
+        <button onclick="exportData()">⬇ Export Backup</button>
+        <button class="purple" onclick="exportForSharing()">🌐 Export for Sharing</button>
+        <button onclick="document.getElementById('importFile').click()">⬆ Import Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </header>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>🐚 Experiment Sets</h2>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 Search experiments, prep, status..." oninput="renderList()" />
+        </div>
+        <div id="expList" class="exp-list"></div>
+      </div>
+
+      <div class="panel">
+        <div id="editorArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Lightbox -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <img id="lightboxImg" src="" alt="Preview" />
+    <div class="lightbox-bar">
+      <span id="lightboxName"></span>
+      <a id="lightboxDownload" download="">⬇ Download</a>
+      <button class="small" onclick="closeLightbox(null, true)">Close (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Presentation Viewer Modal -->
+  <div id="presOverlay" class="pres-overlay">
+    <div class="pres-toolbar">
+      <div class="pres-toolbar-group">
+        <button class="small" onclick="prevSlide()">◀ Prev</button>
+        <span id="presCounter" class="pres-counter">Slide 1 / 1</span>
+        <button class="small" onclick="nextSlide()">Next ▶</button>
+      </div>
+      <div class="pres-toolbar-group">
+        <button id="scopeAllBtn" class="small" onclick="setPresScope('all')">All Sets</button>
+        <button id="scopeCurrentBtn" class="small" onclick="setPresScope('current')">Current Set Only</button>
+        <button id="themeBeachBtn" class="small" onclick="setPresTheme('beach')">🌊 Coastal</button>
+        <button id="themeAcadBtn" class="small" onclick="setPresTheme('academic')">🎓 Academic</button>
+        <button class="purple small" onclick="printPresentation()">🖨️ Save as PDF</button>
+        <button class="aqua small" onclick="downloadPresentationHtml()">⬇ Download Slides</button>
+        <button class="danger small" onclick="closePresentation()">✕ Exit</button>
+      </div>
+    </div>
+    <div class="pres-stage" id="presStage"></div>
+  </div>
+
+  <!-- Hidden Print Container for PDF Export -->
+  <div id="printDeck"></div>
+
+  <script>
+    // ---------- bubbles ----------
+    (function makeBubbles() {
+      const box = document.getElementById('bubbles');
+      for (let i = 0; i < 18; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 10 + Math.random() * 40;
+        b.style.width = b.style.height = size + 'px';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.animationDuration = (12 + Math.random() * 18) + 's';
+        b.style.animationDelay = (-Math.random() * 25) + 's';
+        box.appendChild(b);
+      }
+    })();
+
+    // ---------- IndexedDB (same DB/key as before, so your old data stays) ----------
+    const DB_NAME = 'JellyBeamLabDB';
+    const STORE_NAME = 'state';
+    const STATE_KEY = 'experiments_v2';
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(db); };
+        req.onerror = e => reject(e);
+      });
+    }
+    function dbGet(key) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function dbSet(key, value) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(value, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ---------- State ----------
+    let experiments = [];
+    let selectedId = null;
+    let readOnly = false;
+
+    const DEFAULT_DATA = [{
+      id: Date.now(),
+      name: 'Set 01 — Baseline Wet Biomass',
+      date: new Date().toISOString().split('T')[0],
+      dose: 25,
+      prep: 'Wet (Petri dish + Paraffin)',
+      status: 'In Progress',
+      wd: '0.50',
+      ws: '4.20',
+      notes: 'First E-beam batch. Watch for gas bubbles and gel integrity after ethanol wash.',
+      analyses: [{
+        id: Date.now() + 1,
+        type: 'FTIR',
+        title: 'FTIR — Nano Building Run #1',
+        date: new Date().toISOString().split('T')[0],
+        notes: 'Compare Amide I/II shifts and check for crosslinking signatures.',
+        attachments: []
+      }]
+    }];
+
+    function esc(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), 3);
+      return (bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
+    }
+    function currentExp() { return experiments.find(e => e.id === selectedId); }
+
+    async function saveData(refresh = true) {
+      if (readOnly) return;
+      const status = document.getElementById('saveStatus');
+      status.textContent = 'Saving...';
+      try {
+        await dbSet(STATE_KEY, experiments);
+        status.textContent = '✓ Saved locally';
+      } catch (err) {
+        console.error(err);
+        status.textContent = '⚠ Save error';
+      }
+      if (refresh) { renderList(); renderStats(); }
+    }
+
+    // ---------- Experiments ----------
+    function addExperiment() {
+      if (readOnly) return;
+      const today = new Date().toISOString().split('T')[0];
+      const num = String(experiments.length + 1).padStart(2, '0');
+      const newExp = {
+        id: Date.now(), name: `Set ${num} — New E-Beam Batch`, date: today,
+        dose: 15, prep: 'Lyophilized', status: 'Planned', wd: '', ws: '', notes: '', analyses: []
+      };
+      experiments.unshift(newExp);
+      selectedId = newExp.id;
+      saveData();
+      renderEditor();
+    }
+    function deleteExperiment(id) {
+      if (readOnly) return;
+      if (!confirm('Delete this entire experiment set and all its analyses?')) return;
+      experiments = experiments.filter(e => e.id !== id);
+      selectedId = experiments[0]?.id || null;
+      saveData();
+      renderEditor();
+    }
+    function selectExp(id) { selectedId = id; renderList(); renderEditor(); }
+
+    function updateExpField(field, value) {
+      if (readOnly) return;
+      const exp = currentExp();
+      if (!exp) return;
+      exp[field] = value;
+      saveData();
+    }
+
+    // ---------- Analyses ----------
+    function addAnalysis() {
+      if (readOnly) return;
+      const exp = currentExp();
+      if (!exp) return;
+      if (!exp.analyses) exp.analyses = [];
+      exp.analyses.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type: 'FTIR', title: `Analysis #${exp.analyses.length + 1}`,
+        date: new Date().toISOString().split('T')[0], notes: '', attachments: []
+      });
+      saveData();
+      renderEditor();
+    }
+    function deleteAnalysis(analysisId) {
+      if (readOnly) return;
+      if (!confirm('Delete this analysis and its uploaded files?')) return;
+      const exp = currentExp();
+      if (!exp) return;
+      exp.analyses = exp.analyses.filter(a => a.id !== analysisId);
+      saveData();
+      renderEditor();
+    }
+    function updateAnalysisField(analysisId, field, value) {
+      if (readOnly) return;
+      const a = currentExp()?.analyses?.find(x => x.id === analysisId);
+      if (!a) return;
+      a[field] = value;
+      saveData(false);
+    }
+
+    // ---------- Uploads ----------
+    function handleFileUpload(analysisId, files) {
+      if (readOnly) return;
+      if (!files || files.length === 0) return;
+      const analysis = currentExp()?.analyses?.find(a => a.id === analysisId);
+      if (!analysis) return;
+      const fileList = Array.from(files);
+      let loaded = 0;
+      fileList.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          analysis.attachments.push({
+            id: Date.now() + Math.floor(Math.random() * 100000),
+            name: file.name, mime: file.type || 'application/octet-stream',
+            size: file.size, dataUrl: e.target.result
+          });
+          if (++loaded === fileList.length) { saveData(); renderEditor(); }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function deleteAttachment(analysisId, attId) {
+      if (readOnly) return;
+      const analysis = currentExp()?.analyses?.find(a => a.id === analysisId);
+      if (!analysis) return;
+      analysis.attachments = analysis.attachments.filter(att => att.id !== attId);
+      saveData();
+      renderEditor();
+    }
+
+    function dragOver(e) { if (readOnly) return; e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+    function dragLeave(e) { e.currentTarget.classList.remove('dragover'); }
+    function dropFiles(e, analysisId) {
+      if (readOnly) return;
+      e.preventDefault();
+      e.currentTarget.classList.remove('dragover');
+      handleFileUpload(analysisId, e.dataTransfer.files);
+    }
+
+    // ---------- Lightbox ----------
+    function openLightboxById(analysisId, attId) {
+      const att = currentExp()?.analyses?.find(a => a.id === analysisId)?.attachments?.find(x => x.id === attId);
+      if (!att) return;
+      document.getElementById('lightboxImg').src = att.dataUrl;
+      document.getElementById('lightboxName').textContent = att.name;
+      const dl = document.getElementById('lightboxDownload');
+      dl.href = att.dataUrl; dl.download = att.name;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox(event, force = false) {
+      if (force || event.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open');
+    }
+
+    // ---------- Presentation Generator ----------
+    let presSlides = [];
+    let presIndex = 0;
+    let presScope = 'all';
+    let presTheme = 'beach';
+
+    function buildSlides() {
+      const targetExps = presScope === 'current' && currentExp()
+        ? [currentExp()]
+        : experiments;
+
+      const totalAnalyses = targetExps.reduce((s, e) => s + (e.analyses || []).length, 0);
+      const totalFiles = targetExps.reduce((s, e) => s + (e.analyses || []).reduce((x, a) => x + (a.attachments?.length || 0), 0), 0);
+      const today = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      const slides = [];
+
+      // Cover Slide
+      slides.push({
+        type: 'cover',
+        kicker: 'MSc Research Progress • Tel Aviv University',
+        title: 'E-Beam Crosslinking of Jellyfish Biomass',
+        subtitle: presScope === 'current' && targetExps[0]
+          ? `Experiment Focus: ${targetExps[0].name} (${targetExps[0].date || 'No date'})`
+          : `Thesis Experimental Summary • ${today}`,
+        pills: [
+          `🧪 ${targetExps.length} Experiment Set${targetExps.length === 1 ? '' : 's'}`,
+          `🔬 ${totalAnalyses} Analyses`,
+          `📎 ${totalFiles} Graphs & Photos`
+        ],
+        notes: 'Advisor: Prof. Shachar Richter • Department of Materials Science and Engineering'
+      });
+
+      // Experiment & Analysis Slides
+      targetExps.forEach(exp => {
+        slides.push({
+          type: 'experiment',
+          kicker: `Experiment Set • ${exp.date || 'No date'}`,
+          title: exp.name || 'Untitled Experiment',
+          pills: [
+            `⚡ Dose: ${exp.dose ?? 0} kGy`,
+            `🧫 Prep: ${exp.prep || 'Not specified'}`,
+            `📌 Status: ${exp.status || 'Planned'}`
+          ],
+          notes: exp.notes || 'No general notes recorded for this experiment set.',
+          images: []
+        });
+
+        (exp.analyses || []).forEach((a, idx) => {
+          const images = (a.attachments || []).filter(att => att.mime && att.mime.startsWith('image/'));
+          const otherFiles = (a.attachments || []).filter(att => !att.mime || !att.mime.startsWith('image/'));
+          slides.push({
+            type: 'analysis',
+            kicker: `${exp.name} (${exp.dose ?? 0} kGy) • ${a.type}`,
+            title: a.title || `Analysis #${idx + 1}`,
+            pills: [
+              `📅 ${a.date || exp.date || 'No date'}`,
+              `🔬 Method: ${a.type}`,
+              ...(otherFiles.length ? [`📄 Data files: ${otherFiles.map(f => f.name).join(', ')}`] : [])
+            ],
+            notes: a.notes || 'No written findings added yet.',
+            images
+          });
+        });
+      });
+
+      presSlides = slides;
+      if (presIndex >= presSlides.length) presIndex = 0;
+    }
+
+    function slideMarkup(slide, idx, total) {
+      const themeClass = presTheme === 'academic' ? 'theme-academic' : 'theme-beach';
+
+      if (slide.type === 'cover') {
+        return `
+          <div class="slide-card ${themeClass}">
+            <div>
+              <div class="slide-kicker">${esc(slide.kicker)}</div>
+              <div class="slide-cover-title">${esc(slide.title)}</div>
+              <div class="slide-sub">${esc(slide.subtitle)}</div>
+              <div class="slide-meta-pills">
+                ${slide.pills.map(p => `<span class="slide-pill">${esc(p)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="slide-notes-box">${esc(slide.notes)}</div>
+            <div class="slide-footer">
+              <span>🪼 JellyBeam Lab</span>
+              <span>Slide ${idx + 1} of ${total}</span>
+            </div>
+          </div>`;
+      }
+
+      const hasImages = slide.images && slide.images.length > 0;
+      const bodyHtml = hasImages
+        ? `
+          <div class="slide-body-grid">
+            <div class="slide-notes-box">${esc(slide.notes)}</div>
+            <div class="slide-gallery">
+              ${slide.images.map(img => `
+                <div class="slide-img-wrap">
+                  <img src="${img.dataUrl}" alt="${esc(img.name)}" />
+                  <div class="slide-img-cap">${esc(img.name)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`
+        : `
+          <div class="slide-body-single">
+            <div class="slide-notes-box">${esc(slide.notes)}</div>
+          </div>`;
+
+      return `
+        <div class="slide-card ${themeClass}">
+          <div>
+            <div class="slide-kicker">${esc(slide.kicker)}</div>
+            <div class="slide-title">${esc(slide.title)}</div>
+            <div class="slide-meta-pills">
+              ${slide.pills.map(p => `<span class="slide-pill">${esc(p)}</span>`).join('')}
+            </div>
+          </div>
+          ${bodyHtml}
+          <div class="slide-footer">
+            <span>🪼 JellyBeam Lab — E-Beam Crosslinking</span>
+            <span>Slide ${idx + 1} of ${total}</span>
+          </div>
+        </div>`;
+    }
+
+    function renderPresentation() {
+      buildSlides();
+      document.getElementById('presCounter').textContent = `Slide ${presIndex + 1} / ${presSlides.length}`;
+      document.getElementById('presStage').innerHTML = slideMarkup(presSlides[presIndex], presIndex, presSlides.length);
+
+      document.getElementById('scopeAllBtn').className = presScope === 'all' ? 'primary small' : 'small';
+      document.getElementById('scopeCurrentBtn').className = presScope === 'current' ? 'primary small' : 'small';
+      document.getElementById('themeBeachBtn').className = presTheme === 'beach' ? 'aqua small' : 'small';
+      document.getElementById('themeAcadBtn').className = presTheme === 'academic' ? 'aqua small' : 'small';
+    }
+
+    function openPresentation(scope = 'all') {
+      presScope = scope;
+      presIndex = 0;
+      renderPresentation();
+      document.getElementById('presOverlay').classList.add('open');
+    }
+
+    function closePresentation() {
+      document.getElementById('presOverlay').classList.remove('open');
+    }
+
+    function nextSlide() {
+      if (presIndex < presSlides.length - 1) { presIndex++; renderPresentation(); }
+    }
+
+    function prevSlide() {
+      if (presIndex > 0) { presIndex--; renderPresentation(); }
+    }
+
+    function setPresScope(scope) {
+      presScope = scope;
+      presIndex = 0;
+      renderPresentation();
+    }
+
+    function setPresTheme(theme) {
+      presTheme = theme;
+      renderPresentation();
+    }
+
+    function printPresentation() {
+      buildSlides();
+      const deck = document.getElementById('printDeck');
+      deck.innerHTML = presSlides
+        .map((s, i) => `<div class="print-page">${slideMarkup(s, i, presSlides.length)}</div>`)
+        .join('');
+      window.print();
+    }
+
+    function downloadPresentationHtml() {
+      buildSlides();
+      const slidesHtml = presSlides
+        .map((s, i) => `<section class="deck-slide">${slideMarkup(s, i, presSlides.length)}</section>`)
+        .join('');
+
+      const styles = document.querySelector('style').innerHTML;
+      const standalone = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>JellyBeam Lab Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+${styles}
+body { background: #1e293b; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.deck-slide { width: 100%; max-width: 1180px; }
+@media print {
+  @page { size: landscape; margin: 0.35in; }
+  body { background: #fff !important; padding: 0 !important; gap: 0 !important; display: block !important; }
+  .deck-slide { page-break-after: always; break-after: page; }
+  .deck-slide:last-child { page-break-after: auto; }
+}
+</style>
+</head>
+<body>${slidesHtml}</body>
+</html>`;
+
+      const blob = new Blob([standalone], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jellybeam_slides_${new Date().toISOString().split('T')[0]}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeLightbox(null, true);
+        closePresentation();
+      }
+      if (document.getElementById('presOverlay').classList.contains('open')) {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+      }
+    });
+
+    // ---------- Rendering ----------
+    function renderStats() {
+      const analyses = experiments.reduce((s, e) => s + (e.analyses || []).length, 0);
+      const files = experiments.reduce((s, e) => s + (e.analyses || []).reduce((x, a) => x + (a.attachments?.length || 0), 0), 0);
+      const doses = new Set(experiments.map(e => Number(e.dose)).filter(d => d > 0)).size;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><div class="ico">🐚</div><div><div class="num">${experiments.length}</div><div class="lbl">Experiment sets</div></div></div>
+        <div class="stat"><div class="ico">🔬</div><div><div class="num">${analyses}</div><div class="lbl">Analyses logged</div></div></div>
+        <div class="stat"><div class="ico">📎</div><div><div class="num">${files}</div><div class="lbl">Files & pictures</div></div></div>
+        <div class="stat"><div class="ico">⚡</div><div><div class="num">${doses}</div><div class="lbl">Different doses (kGy)</div></div></div>
+      `;
+    }
+
+    function renderList() {
+      const list = document.getElementById('expList');
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const filtered = experiments.filter(e =>
+        (e.name || '').toLowerCase().includes(q) ||
+        (e.prep || '').toLowerCase().includes(q) ||
+        (e.status || '').toLowerCase().includes(q));
+
+      if (filtered.length === 0) { list.innerHTML = '<div class="empty">No matching experiments 🐠</div>'; return; }
+
+      list.innerHTML = filtered.map(exp => {
+        const aCount = (exp.analyses || []).length;
+        const fCount = (exp.analyses || []).reduce((s, a) => s + (a.attachments?.length || 0), 0);
+        const stClass = 'st-' + String(exp.status || '').replace(/\s/g, '');
+        return `
+          <div class="exp-item ${exp.id === selectedId ? 'active' : ''}" onclick="selectExp(${exp.id})">
+            <div class="exp-item-top">
+              <span class="exp-title">${esc(exp.name || 'Untitled')}</span>
+              <span class="dose-edit" onclick="event.stopPropagation()">
+                <input type="number" step="0.5" value="${esc(exp.dose || 0)}" title="E-beam dose (kGy)"
+                  oninput="updateDoseFromList(${exp.id}, this.value)" /> kGy
+              </span>
+            </div>
+            <div class="exp-meta">
+              <span>📅 ${esc(exp.date || 'No date')}</span>
+              <span class="status-pill ${stClass}">${esc(exp.status)}</span>
+              <span>${aCount} analyses · ${fCount} files</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderEditor() {
+      const area = document.getElementById('editorArea');
+      const exp = currentExp();
+      if (!exp) { area.innerHTML = '<div class="empty">Select or create an experiment set to start 🌴</div>'; return; }
+
+      const analyses = exp.analyses || [];
+
+      const analysesHtml = analyses.length === 0
+        ? '<div class="empty">No analyses yet. Click <strong>+ Add Analysis</strong> to log FTIR, TGA, SEM, photos or graphs 🐚</div>'
+        : analyses.map(a => {
+            const atts = a.attachments || [];
+            const images = atts.filter(att => att.mime.startsWith('image/'));
+            const files = atts.filter(att => !att.mime.startsWith('image/'));
+            return `
+              <div class="analysis-card">
+                <div class="analysis-top">
+                  <div>
+                    <label>Analysis Type</label>
+                    <select onchange="updateAnalysisField(${a.id}, 'type', this.value)">
+                      ${['FTIR', 'TGA', 'SEM / EDS', 'Swelling / Gel Fraction', 'Mechanical / Rheology', 'Lab Photos', 'XRD / XPS', 'Other'].map(t =>
+                        `<option value="${t}" ${a.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Analysis Title</label>
+                    <input type="text" value="${esc(a.title)}" oninput="updateAnalysisField(${a.id}, 'title', this.value)" placeholder="e.g., FTIR after ethanol wash" />
+                  </div>
+                  <div>
+                    <label>Date</label>
+                    <input type="date" value="${esc(a.date)}" oninput="updateAnalysisField(${a.id}, 'date', this.value)" />
+                  </div>
+                  <div><button class="danger small" onclick="deleteAnalysis(${a.id})">🗑 Delete</button></div>
+                </div>
+
+                <div>
+                  <label>Findings & Notes</label>
+                  <textarea oninput="updateAnalysisField(${a.id}, 'notes', this.value)" placeholder="Peaks, degradation temp, observations...">${esc(a.notes)}</textarea>
+                </div>
+
+                <div class="upload-area" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFiles(event, ${a.id})">
+                  <div class="upload-header">
+                    <span>📎 Graphs, Photos & Data Files (${atts.length}) — drag & drop works too</span>
+                    <div>
+                      <input type="file" id="fileInput_${a.id}" multiple style="display:none" onchange="handleFileUpload(${a.id}, this.files)" />
+                      <button class="purple small" onclick="document.getElementById('fileInput_${a.id}').click()">+ Upload Pictures / Graphs / Files</button>
+                    </div>
+                  </div>
+
+                  ${images.length ? `
+                    <div class="gallery">
+                      ${images.map(img => `
+                        <div class="img-card">
+                          <img src="${img.dataUrl}" alt="${esc(img.name)}" onclick="openLightboxById(${a.id}, ${img.id})" />
+                          <button class="del-att-btn" title="Remove" onclick="deleteAttachment(${a.id}, ${img.id})">✕</button>
+                          <div class="img-caption" title="${esc(img.name)}">${esc(img.name)}</div>
+                        </div>`).join('')}
+                    </div>` : ''}
+
+                  ${files.length ? `
+                    <div class="file-chips">
+                      ${files.map(f => `
+                        <div class="file-chip">
+                          <span>📄</span>
+                          <a href="${f.dataUrl}" download="${esc(f.name)}">${esc(f.name)}</a>
+                          <span class="size">(${formatBytes(f.size)})</span>
+                          <button class="x-btn" title="Remove" onclick="deleteAttachment(${a.id}, ${f.id})">✕</button>
+                        </div>`).join('')}
+                    </div>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+
+      area.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="margin:0;">✨ Experiment Set Details</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="aqua small" onclick="openPresentation('current')">🎞️ Present Set</button>
+            <button class="danger small" onclick="deleteExperiment(${exp.id})">Delete Set</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div><label>Experiment Name</label><input type="text" value="${esc(exp.name)}" oninput="updateExpField('name', this.value)" /></div>
+          <div><label>Date</label><input type="date" value="${esc(exp.date)}" oninput="updateExpField('date', this.value)" /></div>
+          <div><label>E-Beam Dose (kGy)</label><input type="number" step="0.5" id="doseField" value="${esc(exp.dose)}" oninput="updateExpField('dose', parseFloat(this.value) || 0)" /></div>
+          <div><label>Sample Prep</label><input type="text" value="${esc(exp.prep)}" oninput="updateExpField('prep', this.value)" /></div>
+          <div>
+            <label>Status</label>
+            <select onchange="updateExpField('status', this.value)">
+              ${['Planned', 'In Progress', 'Analyzed', 'Completed'].map(s => `<option ${exp.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label>General Experiment Notes & Next Steps</label>
+          <textarea oninput="updateExpField('notes', this.value)" placeholder="Overall observations, gel integrity, ethanol wash notes...">${esc(exp.notes)}</textarea>
+        </div>
+
+        <div class="section-header">
+          <h3>🔬 Analyses & Uploads (${analyses.length})</h3>
+          <button class="primary small" onclick="addAnalysis()">+ Add Analysis</button>
+        </div>
+        <div class="analyses-list">${analysesHtml}</div>
+      `;
+    }
+
+    function updateDoseFromList(id, value) {
+      if (readOnly) return;
+      const exp = experiments.find(e => e.id === id);
+      if (!exp) return;
+      exp.dose = parseFloat(value) || 0;
+      saveData(false);
+      renderStats();
+      if (id === selectedId) {
+        const f = document.getElementById('doseField');
+        if (f) f.value = exp.dose;
+      }
+    }
+
+    // ---------- Backup & Sharing ----------
+    function exportData() {
+      const blob = new Blob([JSON.stringify(experiments)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jellybeam_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportForSharing() {
+      const blob = new Blob([JSON.stringify(experiments)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      alert('data.json downloaded! Upload it to GitHub next to index.html.');
+    }
+
+    function importData(event) {
+      if (readOnly) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          experiments = parsed;
+          selectedId = experiments[0]?.id || null;
+          await saveData();
+          renderEditor();
+        } catch { alert('Invalid backup file.'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ---------- Init ----------
+    async function init() {
+      const isOwner = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+      if (!isOwner) {
+        try {
+          const res = await fetch('data.json', { cache: 'no-store' });
+          if (res.ok) {
+            const shared = await res.json();
+            if (Array.isArray(shared)) {
+              experiments = shared;
+              readOnly = true;
+              document.body.classList.add('viewer');
+              document.getElementById('saveStatus').textContent = '👀 View-only';
+              selectedId = experiments[0]?.id || null;
+              renderList(); renderEditor(); renderStats();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      await openDB();
+      const saved = await dbGet(STATE_KEY);
+      if (saved && Array.isArray(saved)) {
+        experiments = saved;
+      } else {
+        experiments = DEFAULT_DATA;
+        await dbSet(STATE_KEY, experiments);
+      }
+      selectedId = experiments[0]?.id || null;
+      renderList(); renderEditor(); renderStats();
+    }
+    init();
+  </script>
+</body>
+</html>
