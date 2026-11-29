@@ -107,7 +107,7 @@
     button.small { padding: 5px 12px; font-size: 0.78rem; }
 
     /* stats */
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
     .stat {
       background: var(--card); border: 2px solid #fff; border-radius: 20px;
       padding: 14px 18px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
@@ -115,6 +115,8 @@
     .stat .ico { font-size: 1.8rem; }
     .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--aqua-dark); line-height: 1; }
     .stat .lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    .view-tabs { display: flex; gap: 10px; margin-bottom: 16px; }
 
     .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
     @media (max-width: 950px) { .grid { grid-template-columns: 1fr; } }
@@ -222,6 +224,59 @@
 
     .empty { color: var(--muted); text-align: center; padding: 30px 10px; font-size: 0.9rem; font-weight: 600; }
 
+    /* ---------- CALENDAR ---------- */
+    .cal-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+    @media (max-width: 1100px) { .cal-wrap { grid-template-columns: 1fr; } }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .cal-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cal-nav h2 { margin: 0 !important; min-width: 190px; text-align: center; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cal-leg { padding: 3px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-dow div { text-align: center; font-size: 0.76rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-cell {
+      min-height: 104px; background: #fff; border: 2px solid var(--border-soft); border-radius: 14px;
+      padding: 6px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 3px;
+    }
+    .cal-cell:hover { border-color: var(--pink); }
+    .cal-cell.other { background: rgba(255, 255, 255, 0.55); opacity: 0.6; }
+    .cal-cell.today { border-color: var(--aqua); box-shadow: 0 0 0 3px var(--aqua-soft); }
+    .cal-daynum { font-weight: 700; font-size: 0.82rem; color: var(--muted); }
+    .cal-cell.today .cal-daynum { color: var(--aqua-dark); }
+    .cal-chip {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 6px; border-radius: 8px; border-left: 4px solid;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+    }
+    .cal-chip:hover { filter: brightness(0.95); }
+    .cal-chip.done { text-decoration: line-through; opacity: 0.55; }
+    .cal-up {
+      background: #fff; border: 2px solid var(--border-soft); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+    }
+    .cal-up:hover { border-color: var(--pink); }
+    .cal-up-date { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .cal-up-title { font-weight: 700; font-size: 0.9rem; margin-top: 2px; }
+    .cal-up-set { font-size: 0.74rem; color: #6d55c4; font-weight: 600; margin-top: 2px; }
+    @media (max-width: 700px) {
+      .cal-cell { min-height: 70px; padding: 4px; }
+      .cal-chip { font-size: 0.62rem; padding: 2px 4px; }
+      .cal-nav h2 { min-width: 140px; }
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(40, 70, 100, 0.6);
+      z-index: 1100; justify-content: center; align-items: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 24px; padding: 22px; width: 100%; max-width: 560px;
+      max-height: 92vh; overflow: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    .modal-card h2 { margin-bottom: 14px; color: var(--aqua-dark); font-size: 1.15rem; }
+    .modal-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    .ev-check { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--text); }
+    .ev-check input { width: auto; }
+
     /* Lightbox */
     .lightbox {
       display: none; position: fixed; inset: 0; background: rgba(40, 70, 100, 0.82);
@@ -260,13 +315,11 @@
       position: relative; overflow: hidden;
     }
 
-    /* Coastal Theme */
     .slide-card.theme-beach {
       background: linear-gradient(155deg, #e2f7ff 0%, #ffffff 48%, #fff3e2 100%);
       border: 4px solid #ffffff;
       color: #2c4763;
     }
-    /* Academic Theme */
     .slide-card.theme-academic {
       background: #ffffff;
       border: 2px solid #cbd5e1;
@@ -343,7 +396,7 @@
     /* view-only mode for visitors */
     .viewer .actions button:not(.aqua),
     .viewer #editorArea .primary, .viewer #editorArea .danger, .viewer #editorArea .purple,
-    .viewer .del-att-btn, .viewer .x-btn { display: none !important; }
+    .viewer .del-att-btn, .viewer .x-btn, .viewer .cal-owner { display: none !important; }
     .viewer #editorArea input, .viewer #editorArea select,
     .viewer #editorArea textarea, .viewer #expList input { pointer-events: none; }
 
@@ -352,7 +405,7 @@
     @media print {
       @page { size: landscape; margin: 0.35in; }
       body { background: #fff !important; padding: 0 !important; }
-      .bubbles, .waves, .wrap, .pres-overlay, .lightbox { display: none !important; }
+      .bubbles, .waves, .wrap, .pres-overlay, .lightbox, .modal { display: none !important; }
       #printDeck { display: block !important; }
       .print-page {
         page-break-after: always; break-after: page;
@@ -393,7 +446,12 @@
 
     <div class="stats" id="stats"></div>
 
-    <div class="grid">
+    <div class="view-tabs">
+      <button id="tabExp" class="aqua small" onclick="setView('exp')">🐚 Experiments</button>
+      <button id="tabCal" class="small" onclick="setView('cal')">📅 Calendar</button>
+    </div>
+
+    <div class="grid" id="expView">
       <div class="panel">
         <h2>🐚 Experiment Sets</h2>
         <div class="search-box">
@@ -404,6 +462,52 @@
 
       <div class="panel">
         <div id="editorArea"></div>
+      </div>
+    </div>
+
+    <!-- Calendar view -->
+    <div id="calView" class="cal-wrap" style="display:none;">
+      <div class="panel">
+        <div class="cal-head">
+          <div class="cal-nav">
+            <button class="small" onclick="calMove(-1)">◀</button>
+            <h2 id="calTitle"></h2>
+            <button class="small" onclick="calMove(1)">▶</button>
+            <button class="small" onclick="calToday()">Today</button>
+          </div>
+          <button class="primary small cal-owner" onclick="openEventModal()">+ Add Event</button>
+        </div>
+        <div class="cal-legend" id="calLegend"></div>
+        <div class="cal-dow"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="panel">
+        <h2>⏰ Upcoming</h2>
+        <div id="calUpcoming"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar event modal -->
+  <div id="eventModal" class="modal" onclick="if (event.target.id === 'eventModal') closeEventModal()">
+    <div class="modal-card">
+      <h2 id="evHeading">New event</h2>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div style="grid-column: 1 / -1;"><label>Title</label><input type="text" id="evTitle" placeholder="e.g., E-beam irradiation - Set 02 (50 kGy)" /></div>
+        <div><label>Start date</label><input type="date" id="evDate" /></div>
+        <div><label>End date (optional)</label><input type="date" id="evEnd" /></div>
+        <div><label>Time (optional)</label><input type="time" id="evTime" /></div>
+        <div><label>Type</label><select id="evType"></select></div>
+        <div style="grid-column: 1 / -1;"><label>Linked experiment set (optional)</label><select id="evSet"></select></div>
+        <div style="grid-column: 1 / -1;"><label>Notes</label><textarea id="evNotes" placeholder="Equipment booking, samples to bring, reminders..."></textarea></div>
+      </div>
+      <label class="ev-check"><input type="checkbox" id="evDone" /> ✅ Done</label>
+      <div class="modal-actions">
+        <button class="danger small cal-owner" id="evDeleteBtn" onclick="deleteEvent()">🗑 Delete</button>
+        <button class="aqua small" id="evGoBtn" onclick="goToEventSet()">🐚 Open set</button>
+        <span style="flex:1"></span>
+        <button class="small" onclick="closeEventModal()">Close</button>
+        <button class="primary small cal-owner" onclick="saveEvent()">Save</button>
       </div>
     </div>
   </div>
@@ -462,6 +566,7 @@
     const DB_NAME = 'JellyBeamLabDB';
     const STORE_NAME = 'state';
     const STATE_KEY = 'experiments_v2';
+    const EVENTS_KEY = 'events_v1';
     let db = null;
 
     function openDB() {
@@ -492,6 +597,7 @@
 
     // ---------- State ----------
     let experiments = [];
+    let calEvents = [];
     let selectedId = null;
     let readOnly = false;
 
@@ -532,12 +638,13 @@
       status.textContent = 'Saving...';
       try {
         await dbSet(STATE_KEY, experiments);
+        await dbSet(EVENTS_KEY, calEvents);
         status.textContent = '✓ Saved locally';
       } catch (err) {
         console.error(err);
         status.textContent = '⚠ Save error';
       }
-      if (refresh) { renderList(); renderStats(); }
+      if (refresh) { renderList(); renderStats(); renderCalendar(); }
     }
 
     // ---------- Experiments ----------
@@ -642,6 +749,168 @@
       handleFileUpload(analysisId, e.dataTransfer.files);
     }
 
+    // ---------- Calendar ----------
+    const EVENT_TYPES = {
+      'E-Beam':      { emoji: '⚡', color: '#e0457b', bg: '#ffe0ea' },
+      'Sample Prep': { emoji: '🧫', color: '#0e8896', bg: '#d5f4f7' },
+      'Analysis':    { emoji: '🔬', color: '#6d55c4', bg: '#ece6ff' },
+      'Writing':     { emoji: '✍️', color: '#b9770e', bg: '#fff0cf' },
+      'Meeting':     { emoji: '🎓', color: '#138a5e', bg: '#d9f7e8' },
+      'Other':       { emoji: '📌', color: '#5c7f9e', bg: '#e8f1f8' }
+    };
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let editingEventId = null;
+
+    function isoLocal(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function todayISO() { return isoLocal(new Date()); }
+    function setNameById(id) { return experiments.find(e => e.id === id)?.name || ''; }
+    function eventsOn(iso) {
+      return calEvents
+        .filter(ev => ev.date <= iso && iso <= (ev.endDate || ev.date))
+        .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (a.title || '').localeCompare(b.title || ''));
+    }
+
+    function setView(v) {
+      const cal = v === 'cal';
+      document.getElementById('expView').style.display = cal ? 'none' : '';
+      document.getElementById('calView').style.display = cal ? '' : 'none';
+      document.getElementById('tabExp').className = cal ? 'small' : 'aqua small';
+      document.getElementById('tabCal').className = cal ? 'aqua small' : 'small';
+      if (cal) renderCalendar();
+    }
+    function calMove(delta) {
+      calMonth += delta;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    }
+    function calToday() {
+      calYear = new Date().getFullYear();
+      calMonth = new Date().getMonth();
+      renderCalendar();
+    }
+
+    function chipHtml(ev) {
+      const t = EVENT_TYPES[ev.type] || EVENT_TYPES.Other;
+      return `<div class="cal-chip ${ev.done ? 'done' : ''}" style="background:${t.bg};color:${t.color};border-left-color:${t.color}"
+        title="${esc(ev.title)}" onclick="event.stopPropagation(); openEventModal(${ev.id})">${t.emoji} ${ev.time ? esc(ev.time) + ' ' : ''}${esc(ev.title || 'Untitled')}</div>`;
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      if (!grid) return;
+      document.getElementById('calTitle').textContent = MONTH_NAMES[calMonth] + ' ' + calYear;
+      document.getElementById('calLegend').innerHTML = Object.entries(EVENT_TYPES)
+        .map(([k, t]) => `<span class="cal-leg" style="background:${t.bg};color:${t.color}">${t.emoji} ${k}</span>`).join('');
+
+      const offset = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const cells = Math.ceil((offset + daysInMonth) / 7) * 7;
+      const today = todayISO();
+      let html = '';
+      for (let i = 0; i < cells; i++) {
+        const d = new Date(calYear, calMonth, 1 - offset + i);
+        const iso = isoLocal(d);
+        const evs = eventsOn(iso);
+        html += `<div class="cal-cell ${d.getMonth() === calMonth ? '' : 'other'} ${iso === today ? 'today' : ''}" onclick="openEventModal(null, '${iso}')">
+          <div class="cal-daynum">${d.getDate()}</div>
+          ${evs.map(chipHtml).join('')}
+        </div>`;
+      }
+      grid.innerHTML = html;
+
+      const up = calEvents
+        .filter(ev => !ev.done && (ev.endDate || ev.date) >= today)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''))
+        .slice(0, 15);
+      document.getElementById('calUpcoming').innerHTML = up.length
+        ? up.map(ev => {
+            const t = EVENT_TYPES[ev.type] || EVENT_TYPES.Other;
+            const range = ev.endDate && ev.endDate !== ev.date ? `${ev.date} → ${ev.endDate}` : ev.date;
+            const sn = ev.setId ? setNameById(ev.setId) : '';
+            return `<div class="cal-up" onclick="openEventModal(${ev.id})">
+              <div class="cal-up-date">📅 ${esc(range)}${ev.time ? ' · ' + esc(ev.time) : ''}</div>
+              <div class="cal-up-title">${t.emoji} ${esc(ev.title || 'Untitled')}</div>
+              ${sn ? `<div class="cal-up-set">🐚 ${esc(sn)}</div>` : ''}
+            </div>`;
+          }).join('')
+        : '<div class="empty">Nothing scheduled yet 🌴</div>';
+    }
+
+    function openEventModal(id, dateISO) {
+      const ev = id != null ? calEvents.find(e => e.id === id) : null;
+      if (!ev && readOnly) return;
+      editingEventId = ev ? ev.id : null;
+      document.getElementById('evHeading').textContent = ev ? (readOnly ? 'Event' : 'Edit event') : 'New event';
+      document.getElementById('evType').innerHTML = Object.keys(EVENT_TYPES)
+        .map(k => `<option ${(ev?.type || 'E-Beam') === k ? 'selected' : ''}>${k}</option>`).join('');
+      document.getElementById('evSet').innerHTML = '<option value="">— none —</option>' +
+        experiments.map(e => `<option value="${e.id}" ${ev?.setId === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+      document.getElementById('evTitle').value = ev?.title || '';
+      document.getElementById('evDate').value = ev?.date || dateISO || todayISO();
+      document.getElementById('evEnd').value = ev?.endDate || '';
+      document.getElementById('evTime').value = ev?.time || '';
+      document.getElementById('evNotes').value = ev?.notes || '';
+      document.getElementById('evDone').checked = !!ev?.done;
+      document.getElementById('evDeleteBtn').style.display = ev && !readOnly ? '' : 'none';
+      document.getElementById('evGoBtn').style.display = ev && ev.setId && setNameById(ev.setId) ? '' : 'none';
+      document.querySelectorAll('#eventModal input, #eventModal select, #eventModal textarea')
+        .forEach(el => { el.disabled = readOnly; });
+      document.getElementById('eventModal').classList.add('open');
+      if (!readOnly) setTimeout(() => document.getElementById('evTitle').focus(), 50);
+    }
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.remove('open');
+      editingEventId = null;
+    }
+    function saveEvent() {
+      if (readOnly) return;
+      const title = document.getElementById('evTitle').value.trim();
+      const date = document.getElementById('evDate').value;
+      const endDate = document.getElementById('evEnd').value;
+      if (!title) { alert('Please write a title for the event.'); return; }
+      if (!date) { alert('Please choose a start date.'); return; }
+      if (endDate && endDate < date) { alert('The end date cannot be before the start date.'); return; }
+      const setVal = document.getElementById('evSet').value;
+      const data = {
+        title, date, endDate,
+        time: document.getElementById('evTime').value,
+        type: document.getElementById('evType').value,
+        setId: setVal ? Number(setVal) : null,
+        notes: document.getElementById('evNotes').value,
+        done: document.getElementById('evDone').checked
+      };
+      if (editingEventId != null) {
+        Object.assign(calEvents.find(e => e.id === editingEventId), data);
+      } else {
+        calEvents.push({ id: Date.now() + Math.floor(Math.random() * 1000), ...data });
+      }
+      closeEventModal();
+      const parts = date.split('-').map(Number);
+      calYear = parts[0];
+      calMonth = parts[1] - 1;
+      saveData();
+    }
+    function deleteEvent() {
+      if (readOnly || editingEventId == null) return;
+      if (!confirm('Delete this event?')) return;
+      calEvents = calEvents.filter(e => e.id !== editingEventId);
+      closeEventModal();
+      saveData();
+    }
+    function goToEventSet() {
+      const ev = calEvents.find(e => e.id === editingEventId);
+      if (!ev || !ev.setId) return;
+      const sid = ev.setId;
+      closeEventModal();
+      setView('exp');
+      selectExp(sid);
+    }
+
     // ---------- Lightbox ----------
     function openLightboxById(analysisId, attId) {
       const att = currentExp()?.analyses?.find(a => a.id === analysisId)?.attachments?.find(x => x.id === attId);
@@ -673,7 +942,6 @@
 
       const slides = [];
 
-      // Cover Slide
       slides.push({
         type: 'cover',
         kicker: 'MSc Research Progress • Tel Aviv University',
@@ -689,7 +957,6 @@
         notes: 'Advisor: Prof. Shachar Richter • Department of Materials Science and Engineering'
       });
 
-      // Experiment & Analysis Slides
       targetExps.forEach(exp => {
         slides.push({
           type: 'experiment',
@@ -802,28 +1069,11 @@
       document.getElementById('presOverlay').classList.add('open');
     }
 
-    function closePresentation() {
-      document.getElementById('presOverlay').classList.remove('open');
-    }
-
-    function nextSlide() {
-      if (presIndex < presSlides.length - 1) { presIndex++; renderPresentation(); }
-    }
-
-    function prevSlide() {
-      if (presIndex > 0) { presIndex--; renderPresentation(); }
-    }
-
-    function setPresScope(scope) {
-      presScope = scope;
-      presIndex = 0;
-      renderPresentation();
-    }
-
-    function setPresTheme(theme) {
-      presTheme = theme;
-      renderPresentation();
-    }
+    function closePresentation() { document.getElementById('presOverlay').classList.remove('open'); }
+    function nextSlide() { if (presIndex < presSlides.length - 1) { presIndex++; renderPresentation(); } }
+    function prevSlide() { if (presIndex > 0) { presIndex--; renderPresentation(); } }
+    function setPresScope(scope) { presScope = scope; presIndex = 0; renderPresentation(); }
+    function setPresTheme(theme) { presTheme = theme; renderPresentation(); }
 
     function printPresentation() {
       buildSlides();
@@ -875,6 +1125,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
       if (e.key === 'Escape') {
         closeLightbox(null, true);
         closePresentation();
+        closeEventModal();
       }
       if (document.getElementById('presOverlay').classList.contains('open')) {
         if (e.key === 'ArrowRight') nextSlide();
@@ -887,11 +1138,14 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
       const analyses = experiments.reduce((s, e) => s + (e.analyses || []).length, 0);
       const files = experiments.reduce((s, e) => s + (e.analyses || []).reduce((x, a) => x + (a.attachments?.length || 0), 0), 0);
       const doses = new Set(experiments.map(e => Number(e.dose)).filter(d => d > 0)).size;
+      const todayStr = todayISO();
+      const upcomingCount = calEvents.filter(ev => !ev.done && (ev.endDate || ev.date) >= todayStr).length;
       document.getElementById('stats').innerHTML = `
         <div class="stat"><div class="ico">🐚</div><div><div class="num">${experiments.length}</div><div class="lbl">Experiment sets</div></div></div>
         <div class="stat"><div class="ico">🔬</div><div><div class="num">${analyses}</div><div class="lbl">Analyses logged</div></div></div>
         <div class="stat"><div class="ico">📎</div><div><div class="num">${files}</div><div class="lbl">Files & pictures</div></div></div>
         <div class="stat"><div class="ico">⚡</div><div><div class="num">${doses}</div><div class="lbl">Different doses (kGy)</div></div></div>
+        <div class="stat" style="cursor:pointer;" onclick="setView('cal')"><div class="ico">📅</div><div><div class="num">${upcomingCount}</div><div class="lbl">Upcoming events</div></div></div>
       `;
     }
 
@@ -1048,8 +1302,17 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
     }
 
     // ---------- Backup & Sharing ----------
+    function packData() { return { version: 2, experiments: experiments, events: calEvents }; }
+    function unpackData(parsed) {
+      if (Array.isArray(parsed)) return { experiments: parsed, events: null };
+      if (parsed && Array.isArray(parsed.experiments)) {
+        return { experiments: parsed.experiments, events: Array.isArray(parsed.events) ? parsed.events : [] };
+      }
+      return null;
+    }
+
     function exportData() {
-      const blob = new Blob([JSON.stringify(experiments)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(packData())], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1059,7 +1322,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
     }
 
     function exportForSharing() {
-      const blob = new Blob([JSON.stringify(experiments)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(packData())], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1076,9 +1339,10 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
       const reader = new FileReader();
       reader.onload = async e => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error();
-          experiments = parsed;
+          const data = unpackData(JSON.parse(e.target.result));
+          if (!data) throw new Error();
+          experiments = data.experiments;
+          if (data.events !== null) calEvents = data.events;
           selectedId = experiments[0]?.id || null;
           await saveData();
           renderEditor();
@@ -1095,14 +1359,15 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
         try {
           const res = await fetch('data.json', { cache: 'no-store' });
           if (res.ok) {
-            const shared = await res.json();
-            if (Array.isArray(shared)) {
-              experiments = shared;
+            const data = unpackData(await res.json());
+            if (data) {
+              experiments = data.experiments;
+              calEvents = data.events || [];
               readOnly = true;
               document.body.classList.add('viewer');
               document.getElementById('saveStatus').textContent = '👀 View-only';
               selectedId = experiments[0]?.id || null;
-              renderList(); renderEditor(); renderStats();
+              renderList(); renderEditor(); renderStats(); renderCalendar();
               return;
             }
           }
@@ -1111,14 +1376,16 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
 
       await openDB();
       const saved = await dbGet(STATE_KEY);
+      const savedEvents = await dbGet(EVENTS_KEY);
       if (saved && Array.isArray(saved)) {
         experiments = saved;
       } else {
         experiments = DEFAULT_DATA;
         await dbSet(STATE_KEY, experiments);
       }
+      calEvents = Array.isArray(savedEvents) ? savedEvents : [];
       selectedId = experiments[0]?.id || null;
-      renderList(); renderEditor(); renderStats();
+      renderList(); renderEditor(); renderStats(); renderCalendar();
     }
     init();
   </script>
