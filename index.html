@@ -438,7 +438,7 @@
         <button class="aqua" onclick="openPresentation('all')">🎞️ Make Presentation</button>
         <button class="primary" onclick="addExperiment()">🐚 New Experiment Set</button>
         <button onclick="exportData()">⬇ Export Backup</button>
-        <button class="purple" onclick="exportForSharing()">🌐 Export for Sharing</button>
+        <button class="purple" onclick="saveToGitHub(packData())">🚀 Publish to GitHub</button>
         <button onclick="document.getElementById('importFile').click()">⬆ Import Backup</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
       </div>
@@ -561,6 +561,71 @@
         box.appendChild(b);
       }
     })();
+    // -------------------saveToGitHub-------------------------
+    async function saveToGitHub(dataObject) {
+  const owner = "StavAmir59";
+  const repo = "jellybeam-lab";
+  const path = "data.json";
+
+  // 1. Get token from your browser's local storage (or prompt once)
+  let token = localStorage.getItem("github_pat");
+  if (!token) {
+    token = prompt("Enter your GitHub Personal Access Token (saved locally in your browser):");
+    if (!token) return alert("Save canceled: No token provided.");
+    localStorage.setItem("github_pat", token.trim());
+  }
+
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+  const headers = {
+    "Authorization": `Bearer ${token}`,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+
+  try {
+    // 2. Get the current file's SHA (required by GitHub to overwrite a file)
+    let sha = null;
+    const getRes = await fetch(apiUrl, { headers });
+    if (getRes.ok) {
+      const fileData = await getRes.json();
+      sha = fileData.sha;
+    } else if (getRes.status !== 404) {
+      throw new Error(`Failed to fetch file info: ${getRes.status}`);
+    }
+
+    // 3. Convert JSON to UTF-8 safe Base64
+    const jsonString = JSON.stringify(dataObject, null, 2);
+    const bytes = new TextEncoder().encode(jsonString);
+    let binary = "";
+    bytes.forEach((b) => (binary += String.fromCharCode(b)));
+    const contentBase64 = btoa(binary);
+
+    // 4. Push the updated data.json to GitHub
+    const putBody = {
+      message: `Update data.json from JellyBeam GUI (${new Date().toISOString().slice(0, 10)})`,
+      content: contentBase64,
+      ...(sha && { sha })
+    };
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(putBody)
+    });
+
+    if (!putRes.ok) {
+      if (putRes.status === 401) localStorage.removeItem("github_pat");
+      const err = await putRes.json();
+      throw new Error(err.message || `GitHub API error: ${putRes.status}`);
+    }
+
+    alert("Saved to GitHub! Live view-only site will update in 1–2 minutes.");
+  } catch (error) {
+    console.error(error);
+    alert("Error saving to GitHub: " + error.message);
+  }
+}
+
 
     // ---------- IndexedDB (same DB/key as before, so your old data stays) ----------
     const DB_NAME = 'JellyBeamLabDB';
