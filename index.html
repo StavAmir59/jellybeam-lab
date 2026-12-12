@@ -116,7 +116,7 @@
     .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--aqua-dark); line-height: 1; }
     .stat .lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
 
-    .view-tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+    .view-tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 
     .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
     @media (max-width: 950px) { .grid { grid-template-columns: 1fr; } }
@@ -263,6 +263,37 @@
       .cal-nav h2 { min-width: 140px; }
     }
 
+    /* ---------- TO-DO LIST ---------- */
+    .todo-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 950px) { .todo-wrap { grid-template-columns: 1fr; } }
+    .todo-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .todo-head h2 { margin: 0 !important; }
+    .todo-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .todo-list { display: flex; flex-direction: column; gap: 10px; }
+    .todo-item {
+      background: #fff; border: 2px solid var(--border-soft); border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px; transition: 0.2s;
+    }
+    .todo-item:hover { border-color: var(--pink); }
+    .todo-item.done { opacity: 0.62; background: var(--card-inner); }
+    .todo-item.done .todo-title { text-decoration: line-through; color: var(--muted); }
+    .todo-check {
+      width: 20px; height: 20px; margin-top: 2px; cursor: pointer;
+      accent-color: var(--aqua); flex-shrink: 0;
+    }
+    .todo-main { flex: 1; min-width: 0; }
+    .todo-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 5px; word-break: break-word; }
+    .todo-notes { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; white-space: pre-wrap; }
+    .todo-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.74rem; font-weight: 700; }
+    .todo-tag { padding: 2px 9px; border-radius: 999px; }
+    .prio-High { background: #ffe3e8; color: #d63a55; }
+    .prio-Normal { background: #e8f1f8; color: #5c7f9e; }
+    .prio-Low { background: #e9f7ef; color: #178a5d; }
+    .todo-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
+
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(40, 70, 100, 0.6);
       z-index: 1100; justify-content: center; align-items: center; padding: 20px;
@@ -396,9 +427,11 @@
     /* view-only mode for visitors */
     .viewer .actions button:not(.aqua),
     .viewer #editorArea .primary, .viewer #editorArea .danger, .viewer #editorArea .purple,
-    .viewer .del-att-btn, .viewer .x-btn, .viewer .cal-owner { display: none !important; }
+    .viewer .del-att-btn, .viewer .x-btn, .viewer .cal-owner, .viewer .todo-owner { display: none !important; }
     .viewer #editorArea input, .viewer #editorArea select,
-    .viewer #editorArea textarea, .viewer #expList input { pointer-events: none; }
+    .viewer #expList input, .viewer .todo-check { pointer-events: none; }
+    .viewer #editorArea textarea { resize: none; overflow: hidden; }
+    .viewer .todo-wrap { grid-template-columns: 1fr; }
 
     /* Print / Save PDF mode */
     #printDeck { display: none; }
@@ -449,6 +482,7 @@
     <div class="view-tabs">
       <button id="tabExp" class="aqua small" onclick="setView('exp')">🐚 Experiments</button>
       <button id="tabCal" class="small" onclick="setView('cal')">📅 Calendar</button>
+      <button id="tabTodo" class="small" onclick="setView('todo')">✅ To-Do</button>
     </div>
 
     <div class="grid" id="expView">
@@ -484,6 +518,59 @@
       <div class="panel">
         <h2>⏰ Upcoming</h2>
         <div id="calUpcoming"></div>
+      </div>
+    </div>
+
+    <!-- To-Do view -->
+    <div id="todoView" class="todo-wrap" style="display:none;">
+      <div class="panel todo-owner">
+        <h2>➕ Add to Schedule / To-Do</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div>
+            <label>What do you need to schedule or do?</label>
+            <input type="text" id="todoTitle" placeholder="e.g., Book SEM training, schedule E-beam run..." onkeydown="if(event.key==='Enter') addTodo()" />
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div>
+              <label>Category</label>
+              <select id="todoType"></select>
+            </div>
+            <div>
+              <label>Priority</label>
+              <select id="todoPriority">
+                <option value="Normal" selected>Normal</option>
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Target date (optional)</label>
+            <input type="date" id="todoDue" />
+          </div>
+          <div>
+            <label>Linked experiment set (optional)</label>
+            <select id="todoSet"></select>
+          </div>
+          <div>
+            <label>Notes (who to contact, details...)</label>
+            <textarea id="todoNotes" style="min-height:68px;" placeholder="Contact person, lab room, sample prep needed..."></textarea>
+          </div>
+        </div>
+        <button class="primary" style="width:100%;" onclick="addTodo()">+ Add to List</button>
+      </div>
+
+      <div class="panel">
+        <div class="todo-head">
+          <h2>✅ To-Do & To Schedule</h2>
+          <div class="todo-filters">
+            <button id="todoFAll" class="aqua small" onclick="setTodoFilter('all')">All</button>
+            <button id="todoFOpen" class="small" onclick="setTodoFilter('open')">Open</button>
+            <button id="todoFDone" class="small" onclick="setTodoFilter('done')">Done</button>
+            <button class="danger small todo-owner" onclick="clearDoneTodos()">🧹 Clear done</button>
+          </div>
+        </div>
+        <div id="todoList" class="todo-list"></div>
       </div>
     </div>
   </div>
@@ -561,77 +648,78 @@
         box.appendChild(b);
       }
     })();
+
     // -------------------saveToGitHub-------------------------
     async function saveToGitHub(dataObject) {
-  const owner = "StavAmir59";
-  const repo = "jellybeam-lab";
-  const path = "data.json";
+      const owner = "StavAmir59";
+      const repo = "jellybeam-lab";
+      const path = "data.json";
 
-  // 1. Get token from your browser's local storage (or prompt once)
-  let token = localStorage.getItem("github_pat");
-  if (!token) {
-    token = prompt("Enter your GitHub Personal Access Token (saved locally in your browser):");
-    if (!token) return alert("Save canceled: No token provided.");
-    localStorage.setItem("github_pat", token.trim());
-  }
+      // 1. Get token from your browser's local storage (or prompt once)
+      let token = localStorage.getItem("github_pat");
+      if (!token) {
+        token = prompt("Enter your GitHub Personal Access Token (saved locally in your browser):");
+        if (!token) return alert("Save canceled: No token provided.");
+        localStorage.setItem("github_pat", token.trim());
+      }
 
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-  const headers = {
-    "Authorization": `Bearer ${token}`,
-    "Accept": "application/vnd.github+json",
-    "Content-Type": "application/json"
-  };
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
 
-  try {
-    // 2. Get the current file's SHA (required by GitHub to overwrite a file)
-    let sha = null;
-    const getRes = await fetch(apiUrl, { headers });
-    if (getRes.ok) {
-      const fileData = await getRes.json();
-      sha = fileData.sha;
-    } else if (getRes.status !== 404) {
-      throw new Error(`Failed to fetch file info: ${getRes.status}`);
+      try {
+        // 2. Get the current file's SHA (required by GitHub to overwrite a file)
+        let sha = null;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          sha = fileData.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error(`Failed to fetch file info: ${getRes.status}`);
+        }
+
+        // 3. Convert JSON to UTF-8 safe Base64
+        const jsonString = JSON.stringify(dataObject, null, 2);
+        const bytes = new TextEncoder().encode(jsonString);
+        let binary = "";
+        bytes.forEach((b) => (binary += String.fromCharCode(b)));
+        const contentBase64 = btoa(binary);
+
+        // 4. Push the updated data.json to GitHub
+        const putBody = {
+          message: `Update data.json from JellyBeam GUI (${new Date().toISOString().slice(0, 10)})`,
+          content: contentBase64,
+          ...(sha && { sha })
+        };
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(putBody)
+        });
+
+        if (!putRes.ok) {
+          if (putRes.status === 401) localStorage.removeItem("github_pat");
+          const err = await putRes.json();
+          throw new Error(err.message || `GitHub API error: ${putRes.status}`);
+        }
+
+        alert("Saved to GitHub! Live view-only site will update in 1–2 minutes.");
+      } catch (error) {
+        console.error(error);
+        alert("Error saving to GitHub: " + error.message);
+      }
     }
-
-    // 3. Convert JSON to UTF-8 safe Base64
-    const jsonString = JSON.stringify(dataObject, null, 2);
-    const bytes = new TextEncoder().encode(jsonString);
-    let binary = "";
-    bytes.forEach((b) => (binary += String.fromCharCode(b)));
-    const contentBase64 = btoa(binary);
-
-    // 4. Push the updated data.json to GitHub
-    const putBody = {
-      message: `Update data.json from JellyBeam GUI (${new Date().toISOString().slice(0, 10)})`,
-      content: contentBase64,
-      ...(sha && { sha })
-    };
-
-    const putRes = await fetch(apiUrl, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify(putBody)
-    });
-
-    if (!putRes.ok) {
-      if (putRes.status === 401) localStorage.removeItem("github_pat");
-      const err = await putRes.json();
-      throw new Error(err.message || `GitHub API error: ${putRes.status}`);
-    }
-
-    alert("Saved to GitHub! Live view-only site will update in 1–2 minutes.");
-  } catch (error) {
-    console.error(error);
-    alert("Error saving to GitHub: " + error.message);
-  }
-}
-
 
     // ---------- IndexedDB (same DB/key as before, so your old data stays) ----------
     const DB_NAME = 'JellyBeamLabDB';
     const STORE_NAME = 'state';
     const STATE_KEY = 'experiments_v2';
     const EVENTS_KEY = 'events_v1';
+    const TODOS_KEY = 'todos_v1';
     let db = null;
 
     function openDB() {
@@ -663,8 +751,11 @@
     // ---------- State ----------
     let experiments = [];
     let calEvents = [];
+    let todos = [];
     let selectedId = null;
     let readOnly = false;
+    let todoFilter = 'all';
+    let schedulingTodoId = null;
 
     const DEFAULT_DATA = [{
       id: Date.now(),
@@ -704,12 +795,13 @@
       try {
         await dbSet(STATE_KEY, experiments);
         await dbSet(EVENTS_KEY, calEvents);
+        await dbSet(TODOS_KEY, todos);
         status.textContent = '✓ Saved locally';
       } catch (err) {
         console.error(err);
         status.textContent = '⚠ Save error';
       }
-      if (refresh) { renderList(); renderStats(); renderCalendar(); }
+      if (refresh) { renderList(); renderStats(); renderCalendar(); renderTodos(); }
     }
 
     // ---------- Experiments ----------
@@ -840,12 +932,15 @@
     }
 
     function setView(v) {
-      const cal = v === 'cal';
-      document.getElementById('expView').style.display = cal ? 'none' : '';
-      document.getElementById('calView').style.display = cal ? '' : 'none';
-      document.getElementById('tabExp').className = cal ? 'small' : 'aqua small';
-      document.getElementById('tabCal').className = cal ? 'aqua small' : 'small';
-      if (cal) renderCalendar();
+      document.getElementById('expView').style.display = v === 'exp' ? '' : 'none';
+      document.getElementById('calView').style.display = v === 'cal' ? '' : 'none';
+      document.getElementById('todoView').style.display = v === 'todo' ? '' : 'none';
+      document.getElementById('tabExp').className = v === 'exp' ? 'aqua small' : 'small';
+      document.getElementById('tabCal').className = v === 'cal' ? 'aqua small' : 'small';
+      document.getElementById('tabTodo').className = v === 'todo' ? 'aqua small' : 'small';
+      if (v === 'cal') renderCalendar();
+      if (v === 'todo') renderTodos();
+      if (v === 'exp') autoResizeTextareas();
     }
     function calMove(delta) {
       calMonth += delta;
@@ -906,20 +1001,25 @@
         : '<div class="empty">Nothing scheduled yet 🌴</div>';
     }
 
-    function openEventModal(id, dateISO) {
+    function openEventModal(id, dateISO, prefill = null) {
       const ev = id != null ? calEvents.find(e => e.id === id) : null;
       if (!ev && readOnly) return;
       editingEventId = ev ? ev.id : null;
-      document.getElementById('evHeading').textContent = ev ? (readOnly ? 'Event' : 'Edit event') : 'New event';
+      schedulingTodoId = prefill?.todoId ?? null;
+      document.getElementById('evHeading').textContent = ev
+        ? (readOnly ? 'Event' : 'Edit event')
+        : (prefill ? 'Schedule To-Do item' : 'New event');
+      const selectedType = ev?.type || prefill?.type || 'E-Beam';
+      const selectedSet = ev?.setId ?? prefill?.setId ?? null;
       document.getElementById('evType').innerHTML = Object.keys(EVENT_TYPES)
-        .map(k => `<option ${(ev?.type || 'E-Beam') === k ? 'selected' : ''}>${k}</option>`).join('');
+        .map(k => `<option ${selectedType === k ? 'selected' : ''}>${k}</option>`).join('');
       document.getElementById('evSet').innerHTML = '<option value="">— none —</option>' +
-        experiments.map(e => `<option value="${e.id}" ${ev?.setId === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
-      document.getElementById('evTitle').value = ev?.title || '';
-      document.getElementById('evDate').value = ev?.date || dateISO || todayISO();
+        experiments.map(e => `<option value="${e.id}" ${selectedSet === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+      document.getElementById('evTitle').value = ev?.title || prefill?.title || '';
+      document.getElementById('evDate').value = ev?.date || prefill?.date || dateISO || todayISO();
       document.getElementById('evEnd').value = ev?.endDate || '';
       document.getElementById('evTime').value = ev?.time || '';
-      document.getElementById('evNotes').value = ev?.notes || '';
+      document.getElementById('evNotes').value = ev?.notes || prefill?.notes || '';
       document.getElementById('evDone').checked = !!ev?.done;
       document.getElementById('evDeleteBtn').style.display = ev && !readOnly ? '' : 'none';
       document.getElementById('evGoBtn').style.display = ev && ev.setId && setNameById(ev.setId) ? '' : 'none';
@@ -931,6 +1031,7 @@
     function closeEventModal() {
       document.getElementById('eventModal').classList.remove('open');
       editingEventId = null;
+      schedulingTodoId = null;
     }
     function saveEvent() {
       if (readOnly) return;
@@ -954,6 +1055,10 @@
       } else {
         calEvents.push({ id: Date.now() + Math.floor(Math.random() * 1000), ...data });
       }
+      if (schedulingTodoId != null) {
+        const t = todos.find(x => x.id === schedulingTodoId);
+        if (t) t.done = true;
+      }
       closeEventModal();
       const parts = date.split('-').map(Number);
       calYear = parts[0];
@@ -974,6 +1079,128 @@
       closeEventModal();
       setView('exp');
       selectExp(sid);
+    }
+
+    // ---------- To-Do List ----------
+    function populateTodoFormSelects() {
+      const typeSel = document.getElementById('todoType');
+      const setSel = document.getElementById('todoSet');
+      if (!typeSel || !setSel) return;
+      const prevType = typeSel.value || 'Analysis';
+      const prevSet = setSel.value || '';
+      typeSel.innerHTML = Object.keys(EVENT_TYPES)
+        .map(k => `<option value="${k}" ${prevType === k ? 'selected' : ''}>${EVENT_TYPES[k].emoji} ${k}</option>`).join('');
+      setSel.innerHTML = '<option value="">— none —</option>' +
+        experiments.map(e => `<option value="${e.id}" ${String(e.id) === prevSet ? 'selected' : ''}>${esc(e.name)}</option>`).join('');
+    }
+
+    function addTodo() {
+      if (readOnly) return;
+      const titleEl = document.getElementById('todoTitle');
+      const title = titleEl.value.trim();
+      if (!title) { alert('Please write what you need to schedule or do.'); titleEl.focus(); return; }
+      const setVal = document.getElementById('todoSet').value;
+      todos.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        title,
+        type: document.getElementById('todoType').value || 'Other',
+        priority: document.getElementById('todoPriority').value || 'Normal',
+        due: document.getElementById('todoDue').value || '',
+        setId: setVal ? Number(setVal) : null,
+        notes: document.getElementById('todoNotes').value.trim(),
+        done: false
+      });
+      titleEl.value = '';
+      document.getElementById('todoDue').value = '';
+      document.getElementById('todoNotes').value = '';
+      document.getElementById('todoPriority').value = 'Normal';
+      saveData();
+      titleEl.focus();
+    }
+
+    function toggleTodo(id) {
+      if (readOnly) return;
+      const t = todos.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveData();
+    }
+
+    function deleteTodo(id) {
+      if (readOnly) return;
+      todos = todos.filter(x => x.id !== id);
+      saveData();
+    }
+
+    function clearDoneTodos() {
+      if (readOnly) return;
+      if (!todos.some(t => t.done)) return;
+      if (!confirm('Remove all completed To-Do items?')) return;
+      todos = todos.filter(t => !t.done);
+      saveData();
+    }
+
+    function setTodoFilter(f) {
+      todoFilter = f;
+      renderTodos();
+    }
+
+    function scheduleTodo(id) {
+      if (readOnly) return;
+      const t = todos.find(x => x.id === id);
+      if (!t) return;
+      openEventModal(null, t.due || todayISO(), {
+        todoId: t.id,
+        title: t.title,
+        type: t.type,
+        setId: t.setId,
+        date: t.due || todayISO(),
+        notes: t.notes
+      });
+    }
+
+    function renderTodos() {
+      populateTodoFormSelects();
+      const box = document.getElementById('todoList');
+      if (!box) return;
+
+      document.getElementById('todoFAll').className = todoFilter === 'all' ? 'aqua small' : 'small';
+      document.getElementById('todoFOpen').className = todoFilter === 'open' ? 'aqua small' : 'small';
+      document.getElementById('todoFDone').className = todoFilter === 'done' ? 'aqua small' : 'small';
+
+      const prioRank = { High: 0, Normal: 1, Low: 2 };
+      const list = todos
+        .filter(t => todoFilter === 'all' ? true : (todoFilter === 'open' ? !t.done : t.done))
+        .slice()
+        .sort((a, b) => Number(a.done) - Number(b.done) || (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1) || b.id - a.id);
+
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">Nothing here yet — add what you need to schedule 🐚</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(t => {
+        const cat = EVENT_TYPES[t.type] || EVENT_TYPES.Other;
+        const sn = t.setId ? setNameById(t.setId) : '';
+        return `
+          <div class="todo-item ${t.done ? 'done' : ''}">
+            <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})" />
+            <div class="todo-main">
+              <div class="todo-title">${esc(t.title)}</div>
+              ${t.notes ? `<div class="todo-notes">${esc(t.notes)}</div>` : ''}
+              <div class="todo-meta">
+                <span class="todo-tag" style="background:${cat.bg};color:${cat.color}">${cat.emoji} ${esc(t.type)}</span>
+                <span class="todo-tag prio-${esc(t.priority || 'Normal')}">${esc(t.priority || 'Normal')}</span>
+                ${t.due ? `<span style="color:var(--muted);">🎯 ${esc(t.due)}</span>` : ''}
+                ${sn ? `<span style="color:#6d55c4; cursor:pointer;" onclick="setView('exp'); selectExp(${t.setId})">🐚 ${esc(sn)}</span>` : ''}
+              </div>
+            </div>
+            <div class="todo-actions todo-owner">
+              ${!t.done ? `<button class="purple small" title="Add to Calendar" onclick="scheduleTodo(${t.id})">📅 Schedule</button>` : ''}
+              <button class="danger small" title="Delete" onclick="deleteTodo(${t.id})">🗑</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     // ---------- Lightbox ----------
@@ -1205,12 +1432,14 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
       const doses = new Set(experiments.map(e => Number(e.dose)).filter(d => d > 0)).size;
       const todayStr = todayISO();
       const upcomingCount = calEvents.filter(ev => !ev.done && (ev.endDate || ev.date) >= todayStr).length;
+      const openTodosCount = todos.filter(t => !t.done).length;
       document.getElementById('stats').innerHTML = `
         <div class="stat"><div class="ico">🐚</div><div><div class="num">${experiments.length}</div><div class="lbl">Experiment sets</div></div></div>
         <div class="stat"><div class="ico">🔬</div><div><div class="num">${analyses}</div><div class="lbl">Analyses logged</div></div></div>
         <div class="stat"><div class="ico">📎</div><div><div class="num">${files}</div><div class="lbl">Files & pictures</div></div></div>
         <div class="stat"><div class="ico">⚡</div><div><div class="num">${doses}</div><div class="lbl">Different doses (kGy)</div></div></div>
         <div class="stat" style="cursor:pointer;" onclick="setView('cal')"><div class="ico">📅</div><div><div class="num">${upcomingCount}</div><div class="lbl">Upcoming events</div></div></div>
+        <div class="stat" style="cursor:pointer;" onclick="setView('todo')"><div class="ico">✅</div><div><div class="num">${openTodosCount}</div><div class="lbl">To-Do / To schedule</div></div></div>
       `;
     }
 
@@ -1244,6 +1473,13 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
             </div>
           </div>`;
       }).join('');
+    }
+
+    function autoResizeTextareas() {
+      document.querySelectorAll('#editorArea textarea').forEach(el => {
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight + 4) + 'px';
+      });
     }
 
     function renderEditor() {
@@ -1282,7 +1518,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
 
                 <div>
                   <label>Findings & Notes</label>
-                  <textarea oninput="updateAnalysisField(${a.id}, 'notes', this.value)" placeholder="Peaks, degradation temp, observations...">${esc(a.notes)}</textarea>
+                  <textarea ${readOnly ? 'readonly' : ''} oninput="updateAnalysisField(${a.id}, 'notes', this.value); autoResizeTextareas()" placeholder="Peaks, degradation temp, observations...">${esc(a.notes)}</textarea>
                 </div>
 
                 <div class="upload-area" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFiles(event, ${a.id})">
@@ -1342,7 +1578,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
 
         <div>
           <label>General Experiment Notes & Next Steps</label>
-          <textarea oninput="updateExpField('notes', this.value)" placeholder="Overall observations, gel integrity, ethanol wash notes...">${esc(exp.notes)}</textarea>
+          <textarea ${readOnly ? 'readonly' : ''} oninput="updateExpField('notes', this.value); autoResizeTextareas()" placeholder="Overall observations, gel integrity, ethanol wash notes...">${esc(exp.notes)}</textarea>
         </div>
 
         <div class="section-header">
@@ -1351,6 +1587,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
         </div>
         <div class="analyses-list">${analysesHtml}</div>
       `;
+      autoResizeTextareas();
     }
 
     function updateDoseFromList(id, value) {
@@ -1367,11 +1604,15 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
     }
 
     // ---------- Backup & Sharing ----------
-    function packData() { return { version: 2, experiments: experiments, events: calEvents }; }
+    function packData() { return { version: 2, experiments: experiments, events: calEvents, todos: todos }; }
     function unpackData(parsed) {
-      if (Array.isArray(parsed)) return { experiments: parsed, events: null };
+      if (Array.isArray(parsed)) return { experiments: parsed, events: null, todos: null };
       if (parsed && Array.isArray(parsed.experiments)) {
-        return { experiments: parsed.experiments, events: Array.isArray(parsed.events) ? parsed.events : [] };
+        return {
+          experiments: parsed.experiments,
+          events: Array.isArray(parsed.events) ? parsed.events : [],
+          todos: Array.isArray(parsed.todos) ? parsed.todos : []
+        };
       }
       return null;
     }
@@ -1408,6 +1649,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
           if (!data) throw new Error();
           experiments = data.experiments;
           if (data.events !== null) calEvents = data.events;
+          if (data.todos !== null) todos = data.todos;
           selectedId = experiments[0]?.id || null;
           await saveData();
           renderEditor();
@@ -1428,11 +1670,12 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
             if (data) {
               experiments = data.experiments;
               calEvents = data.events || [];
+              todos = data.todos || [];
               readOnly = true;
               document.body.classList.add('viewer');
               document.getElementById('saveStatus').textContent = '👀 View-only';
               selectedId = experiments[0]?.id || null;
-              renderList(); renderEditor(); renderStats(); renderCalendar();
+              renderList(); renderEditor(); renderStats(); renderCalendar(); renderTodos();
               return;
             }
           }
@@ -1442,6 +1685,7 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
       await openDB();
       const saved = await dbGet(STATE_KEY);
       const savedEvents = await dbGet(EVENTS_KEY);
+      const savedTodos = await dbGet(TODOS_KEY);
       if (saved && Array.isArray(saved)) {
         experiments = saved;
       } else {
@@ -1449,8 +1693,9 @@ body { background: #1e293b; padding: 24px; display: flex; flex-direction: column
         await dbSet(STATE_KEY, experiments);
       }
       calEvents = Array.isArray(savedEvents) ? savedEvents : [];
+      todos = Array.isArray(savedTodos) ? savedTodos : [];
       selectedId = experiments[0]?.id || null;
-      renderList(); renderEditor(); renderStats(); renderCalendar();
+      renderList(); renderEditor(); renderStats(); renderCalendar(); renderTodos();
     }
     init();
   </script>
